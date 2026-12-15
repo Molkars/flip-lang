@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLIP Grammar</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="menubar"><span class="logo">&#9679; FLIP</span>
+<a href="index.html">About</a>
+<a href="playground.html">Playground</a>
+<a href="grammar.html" class="here">Grammar</a>
+<a href="https://github.com/Molkars/flip-lang">Source</a><span class="gap"></span></div>
+<div class="wrap">
+<div class="window"><div class="titlebar"><span>Grammar</span></div><div class="body">
+<h1>The FLIP grammar</h1>
+<p>This is read directly off the parser in <a href="flip.py">flip.py</a> (<code>_parse_decl</code>, <code>_parse_stmt</code>, <code>_parse_basic_stmt</code> and the expression functions). It is EBNF-ish: <code>{ x }</code> means zero or more, <code>[ x ]</code> means optional, quoted text is a literal token, and <code>(* &hellip; *)</code> is a note.</p>
+<p>Because the tokenizer splits on whitespace only, there is no punctuation to worry about, but every keyword has to be a separate word.</p>
+
+<h2>Lexical structure</h2>
+<table>
+<tr><th>Token</th><th>Rule</th></tr>
+<tr><td>word</td><td>Source is split on whitespace only. A token is any run of non-whitespace characters, so <code>job's</code> and <code>$'s</code> are single tokens.</td></tr>
+<tr><td>name</td><td>Letters, digits, <code>_</code> and <code>-</code>, optionally followed by a possessive suffix <code>'s</code> or <code>s'</code>. <code>page-size</code> is one name.</td></tr>
+<tr><td>possessive</td><td>A name ending in <code>'s</code> or <code>s'</code> (and the word <code>my</code>) takes a member next. <code>s' page-size</code> reads as &ldquo;s&rsquo;s page-size&rdquo;.</td></tr>
+<tr><td>number</td><td>Anything Python reads as an int or float, with an optional possessive suffix stripped. <code>-1</code> is a number.</td></tr>
+<tr><td>symbol</td><td>A token that starts with <code>:</code> is a string of the rest of the token: <code>:resident</code>.</td></tr>
+<tr><td>comment</td><td>The token <code>NOTE:</code> skips every token on the same line. Comments are only recognised where a declaration or statement may start, not inside expressions.</td></tr>
+<tr><td>tag</td><td>Any word naming an error kind, such as <code>mismatch</code> or <code>parserror</code>.</td></tr>
+</table>
+<h2>Grammar</h2>
+<pre class="inset">
+program     = { decl } ;
+
+decl        = comment
+            | name "do-be" [ "const" ] expr          (* global value     *)
+            | name "does"  { stmt } "end-" name      (* function         *)
+            | name "has"   { field } "end-" name ;   (* record           *)
+
+stmt        = basic { "then" basic
+                    | except-clause } ;
+
+except-clause = "except-on" tag { tag } { "then" basic } ;
+              (* every tag but the last ends with "," ; a clause
+                 body is a basic statement plus any "then" chain *)
+
+basic       = comment
+            | "waduhek"                                  (* debug trace   *)
+            | "fahhh!" tag args                          (* throw         *)
+            | "ABORT" [ "with" expr ]
+            | "let's" { stmt } "let's-be-done"           (* block         *)
+            | "return" [ "with" expr ]
+            | "break"
+            | "continue"
+            | "do" expr args                             (* call          *)
+            | "if" expr stmt
+                { "else" "if" expr stmt }
+                [ "else" stmt ]
+            | "loop" [ "for" expr | "over" expr | "while" expr ] stmt
+            | "hi" expr "becomes" expr                   (* reassignment  *)
+            | [ "under" ] name { name } "do-be" expr     (* binding       *)
+                [ basic ] ;
+              (* the trailing basic is only read after "under" *)
+
+args        = [ "with" kwarg { "&amp;" kwarg } ]
+              [ "of"   expr  { "&amp;" expr  } ] ;
+kwarg       = name expr ;
+
+expr        = rbind ;
+rbind       = either { "$'s" name } ;
+either      = "either" props "or" props { "or" props }
+            | props ;
+props       = ordinal { ( "is" | "isnt" | "is-not" | "starts-with" ) ordinal
+                      | "is-empty" | "isnt-empty" | "is-not-empty"
+                      | "is-negative" | "is-zero" | "is-not-zero" } ;
+ordinal     = additive { ( "greater-than" | "less-than"
+                         | "greater-equal" | "less-equal"
+                         | "greater-equal-than" | "less-equal-than"
+                         | "greater-than-equal" | "less-than-equal" ) additive } ;
+additive    = factor { ( "plus" | "minus" ) factor } ;
+factor      = use    { ( "times" | "multiplied-by" | "divided-by" | "remainder" ) use } ;
+use         = primary { member } ;
+member      = "result" args          (* only when the previous word is possessive *)
+            | name ;
+
+primary     = "ε"                                        (* empty string  *)
+            | "String" string-body
+            | "Strcat" strcat-body
+            | ":" word                                   (* symbol, as a string *)
+            | number
+            | "if" expr expr "else" expr                 (* if-expression *)
+            | name ;
+
+string-body = delim text delim                           (* same line: delimiter word *)
+            | newline rest-of-line ;                     (* next line: the whole line *)
+strcat-body = delim { expr } delim
+            | newline { expr } ;                         (* every expr on the next line *)
+</pre>
+
+<h2>Expression precedence</h2>
+<p>Each level is one function in the parser, and every binary level is left-associative. From loosest to tightest:</p>
+<table>
+<tr><th>Loosest</th><td><code>$'s</code> (applies to everything on its left)</td></tr>
+<tr><th></th><td><code>either &hellip; or &hellip;</code></td></tr>
+<tr><th></th><td><code>is</code> <code>isnt</code> <code>is-not</code> <code>starts-with</code> and the postfix tests <code>is-empty</code> <code>is-zero</code> &hellip;</td></tr>
+<tr><th></th><td><code>greater-than</code> <code>less-than</code> and the <code>-equal</code> forms</td></tr>
+<tr><th></th><td><code>plus</code> <code>minus</code></td></tr>
+<tr><th></th><td><code>times</code> <code>multiplied-by</code> <code>divided-by</code> <code>remainder</code></td></tr>
+<tr><th>Tightest</th><td>member access: <code>x's y</code>, <code>f's result of &hellip;</code></td></tr>
+</table>
+<p>The postfix <code>$'s</code> binds last, so <code>a divided-by b $'s ceil</code> takes the ceiling of the whole quotient.</p>
+
+<h2>Reserved words</h2>
+<p class="mono">NOTE: do-be does has const end-&lt;name&gt; let's let's-be-done do hi becomes if else loop for over while break continue return with of & then except-on under ABORT waduhek fahhh! String Strcat ε either or is isnt is-not starts-with is-empty isnt-empty is-not-empty is-negative is-zero is-not-zero result my plus minus times multiplied-by divided-by remainder greater-than less-than greater-equal less-equal $'s</p>
+
+<h2>Things worth knowing</h2>
+<ul class="plain">
+<li>The body of an <code>if</code> or <code>loop</code> is one <code>stmt</code>, and a <code>then</code> chain counts as one, so <code>if x do show-me of y then return</code> keeps both parts under the <code>if</code>. Use <code>let's &hellip; let's-be-done</code> for a longer body.</li>
+<li><code>if</code> as an expression is <code>if cond a else b</code>, with no <code>then</code>.</li>
+<li><code>loop</code> exposes <code>loop's index</code> and <code>loop's item</code> to its body.</li>
+<li>A parse error does not stop the parser. It skips to the next <code>end-&hellip;</code> token and reports every error at the end.</li>
+<li>Execution starts at the function <code>main</code>.</li>
+</ul>
+</div></div></div></body></html>

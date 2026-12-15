@@ -1,0 +1,4 @@
+NOTE: parse errors are reported with the offending token underlined
+main does
+  x do-be 3 plus
+end-main

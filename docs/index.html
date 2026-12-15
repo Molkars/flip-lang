@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLIP</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="menubar"><span class="logo">&#9679; FLIP</span>
+<a href="index.html" class="here">About</a>
+<a href="playground.html">Playground</a>
+<a href="grammar.html">Grammar</a>
+<a href="https://github.com/Molkars/flip-lang">Source</a><span class="gap"></span></div>
+<div class="wrap">
+<div class="window"><div class="titlebar"><span>About FLIP</span></div><div class="body">
+<h1>FLIP</h1>
+<p>FLIP is a small scripting language that reads like English. I made it for a CSCI&nbsp;460 assignment (a paged-memory simulator). It started as a joke, and then I got tired of writing it the hard way and made it a bit nicer to use.</p>
+<p>There are no braces, no semicolons and almost no punctuation. Operators are words, property access is a possessive (<code>job's size</code>), and every block ends with a name (<code>end-main</code>).</p>
+<p><a href="playground.html">Try it in the Playground</a> &middot; <a href="grammar.html">Read the grammar</a></p>
+</div></div>
+
+<div class="window"><div class="titlebar"><span>A tour</span></div><div class="body">
+<h2>Hello</h2>
+<pre class="inset">NOTE: every program starts at main
+main does
+  do show-me of String X Hello from FLIP! X
+  x do-be 6
+  y do-be x times 7
+  do show-me of Strcat &lt;>
+    String X 6 times 7 is  X y
+  &lt;>
+end-main</pre>
+<p><code>NOTE:</code> starts a comment that runs to the end of the line. <code>name do-be value</code> binds a name. <code>X</code> in <code>String X ... X</code> is whatever delimiter word you pick; the string is everything between the two.</p>
+
+<h2>Records, functions, lists</h2>
+<pre class="inset">NOTE: a record, a function, and a list
+Point has
+  x
+  y
+end-Point
+
+dist2 does
+  p do-be my args
+  return with p's x times p's x plus p's y times p's y
+end-dist2
+
+main does
+  pts do-be List's result
+  do pts's add of Point's result with x 3 &amp; y 4
+  do pts's add of Point's result with x 1 &amp; y 1
+  loop over pts let's
+    d do-be dist2's result of loop's item
+    do show-me of Strcat &lt;>
+      String X point  X loop's index
+      String X  squared distance =  X d
+    &lt;>
+  let's-be-done
+end-main</pre>
+<p><code>Point has ... end-Point</code> declares a record. <code>dist2 does ... end-dist2</code> defines a function; <code>my args</code> receives what the caller passed after <code>of</code>. <code>Point's result with x 3 &amp; y 4</code> builds a record, and <code>loop over</code> walks a list with <code>loop's index</code> and <code>loop's item</code>.</p>
+
+<h2>Errors</h2>
+<pre class="inset">NOTE: reads lines from the input box until it sees a blank line
+main does
+  total do-be 0
+  loop let's
+    line do-be program's input's readline's result's trim
+    if line is-empty break
+    n do-be parseint's result of line
+      except-on parserror
+        do show-me of Strcat &lt;> String X not a number:  X line &lt;>
+        then continue
+    hi total becomes total plus n
+    do show-me of Strcat &lt;> String X running total:  X total &lt;>
+  let's-be-done
+end-main</pre>
+<p><code>except-on parserror</code> handles a failed <code>parseint</code> right where it happens. Parse errors point at the offending token.</p>
+</div></div>
+
+<div class="window"><div class="titlebar"><span>How it runs</span></div><div class="body">
+<p>The interpreter is a single Python file (<a href="flip.py">flip.py</a>). It splits the source on whitespace, parses by recursive descent, and runs the resulting tree.</p>
+<p>The Playground loads <a href="https://pyodide.org/">Pyodide</a>, which is CPython compiled to WebAssembly, and runs <code>flip.py</code> inside it. So the demo runs in your browser; nothing is sent to a server. To be precise, the interpreter runs as WASM, not FLIP programs themselves; there is no FLIP-to-WASM compiler.</p>
+</div></div>
+</div></body></html>

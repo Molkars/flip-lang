@@ -1,0 +1,16 @@
+NOTE: loop for N runs N times, loop's index counts from 0
+main does
+  loop for 15 let's
+    n do-be loop's index plus 1
+    if n remainder 15 is 0
+      do show-me of String X FizzBuzz X
+      then continue
+    if n remainder 3 is 0
+      do show-me of String X Fizz X
+      then continue
+    if n remainder 5 is 0
+      do show-me of String X Buzz X
+      then continue
+    do show-me of n
+  let's-be-done
+end-main

@@ -1,0 +1,14 @@
+NOTE: reads lines from the input box until it sees a blank line
+main does
+  total do-be 0
+  loop let's
+    line do-be program's input's readline's result's trim
+    if line is-empty break
+    n do-be parseint's result of line
+      except-on parserror
+        do show-me of Strcat <> String X not a number:  X line <>
+        then continue
+    hi total becomes total plus n
+    do show-me of Strcat <> String X running total:  X total <>
+  let's-be-done
+end-main

@@ -1,0 +1,110 @@
+/* Hand-written, Mac OS 8/9 "Platinum"-flavoured. No framework. */
+:root {
+  --desk: #9999cc;
+  --face: #dddddd;
+  --light: #ffffff;
+  --mid: #aaaaaa;
+  --dark: #555555;
+  --ink: #000000;
+  --sel: #666699;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 13px/1.45 Charcoal, Geneva, "Lucida Grande", Verdana, sans-serif;
+  background-image: repeating-conic-gradient(#9999cc 0% 25%, #9393c4 0% 50%);
+  background-size: 4px 4px;
+  min-height: 100vh;
+}
+.menubar {
+  background: var(--face);
+  border-bottom: 1px solid var(--dark);
+  box-shadow: inset 0 -1px 0 var(--light);
+  padding: 0 8px;
+  display: flex;
+  gap: 2px;
+  align-items: stretch;
+  font-weight: bold;
+}
+.menubar a, .menubar span {
+  padding: 3px 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.menubar a:hover, .menubar a.here { background: var(--sel); color: #fff; }
+.menubar .logo { font-size: 14px; letter-spacing: 1px; }
+.menubar .gap { flex: 1; }
+
+.wrap { max-width: 860px; margin: 24px auto; padding: 0 12px; }
+
+.window {
+  background: var(--face);
+  border: 1px solid var(--ink);
+  box-shadow: inset 1px 1px 0 var(--light), inset -1px -1px 0 var(--mid), 2px 2px 0 rgba(0,0,0,.35);
+  margin-bottom: 24px;
+}
+.titlebar {
+  margin: 3px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: repeating-linear-gradient(#fff 0 1px, #bbb 1px 2px);
+  border: 1px solid var(--mid);
+  font-weight: bold;
+}
+.titlebar span { background: var(--face); padding: 0 10px; line-height: 15px; }
+.titlebar::before {
+  content: ""; position: absolute; left: 4px; top: 2px;
+  width: 11px; height: 11px; background: var(--face);
+  border: 1px solid var(--ink); box-shadow: inset 1px 1px 0 #fff;
+}
+.body { padding: 4px 14px 14px; }
+.inset {
+  background: #fff;
+  border: 1px solid var(--ink);
+  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--mid);
+  padding: 8px 10px;
+}
+h1, h2, h3 { margin: 14px 0 6px; line-height: 1.2; }
+h1 { font-size: 22px; } h2 { font-size: 16px; } h3 { font-size: 13px; }
+p { margin: 8px 0; }
+a { color: #0000cc; }
+code, pre, textarea, .mono {
+  font: 12px/1.45 Monaco, "Andale Mono", "Courier New", monospace;
+}
+pre { margin: 8px 0; overflow: auto; }
+pre.inset { white-space: pre; }
+code { background: #eee; padding: 0 3px; }
+table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid var(--ink); }
+th, td { border: 1px solid var(--mid); padding: 3px 8px; text-align: left; vertical-align: top; }
+th { background: var(--face); }
+
+button, select {
+  font: bold 12px Charcoal, Geneva, "Lucida Grande", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#fff, #ccc);
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  padding: 2px 14px;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--mid);
+  cursor: pointer;
+}
+button:active { background: linear-gradient(#999, #bbb); box-shadow: inset 1px 1px 0 var(--dark); }
+button:disabled { color: #888; cursor: default; }
+button.default { box-shadow: 0 0 0 2px var(--face), 0 0 0 3px var(--ink), inset 1px 1px 0 #fff; }
+
+textarea { width: 100%; resize: vertical; background: #fff; border: 1px solid var(--ink);
+  box-shadow: inset 1px 1px 0 var(--dark); padding: 6px; tab-size: 2; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.toolbar label { font-weight: bold; }
+#status { color: var(--dark); margin-left: auto; }
+#output { min-height: 8em; max-height: 24em; white-space: pre-wrap; margin: 0; overflow: auto; }
+iframe#astview { width: 100%; height: 360px; border: 1px solid var(--ink); background: #fff; }
+.kw { font-weight: bold; }
+.note { color: #555; }
+.small { font-size: 11px; color: #333; }
+ul.plain { margin: 6px 0; padding-left: 20px; }

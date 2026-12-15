@@ -1,0 +1,23 @@
+NOTE: a record, a function, and a list
+Point has
+  x
+  y
+end-Point
+
+dist2 does
+  p do-be my args
+  return with p's x times p's x plus p's y times p's y
+end-dist2
+
+main does
+  pts do-be List's result
+  do pts's add of Point's result with x 3 & y 4
+  do pts's add of Point's result with x 1 & y 1
+  loop over pts let's
+    d do-be dist2's result of loop's item
+    do show-me of Strcat <>
+      String X point  X loop's index
+      String X  squared distance =  X d
+    <>
+  let's-be-done
+end-main

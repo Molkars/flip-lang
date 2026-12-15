@@ -1,0 +1,9 @@
+NOTE: every program starts at main
+main does
+  do show-me of String X Hello from FLIP! X
+  x do-be 6
+  y do-be x times 7
+  do show-me of Strcat <>
+    String X 6 times 7 is  X y
+  <>
+end-main

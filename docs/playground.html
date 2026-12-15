@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLIP Playground</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="menubar"><span class="logo">&#9679; FLIP</span>
+<a href="index.html">About</a>
+<a href="playground.html" class="here">Playground</a>
+<a href="grammar.html">Grammar</a>
+<a href="https://github.com/Molkars/flip-lang">Source</a><span class="gap"></span></div>
+<div class="wrap">
+<div class="window"><div class="titlebar"><span>Playground</span></div><div class="body">
+<div class="toolbar">
+<label for="ex">Example:</label><select id="ex"></select>
+<button id="run" class="default" disabled>Run</button>
+<span id="status">Loading Python (WebAssembly)&hellip;</span>
+</div>
+<textarea id="src" rows="16" spellcheck="false"></textarea>
+<div class="toolbar"><label for="stdin">Input (one line per readline):</label></div>
+<textarea id="stdin" rows="3" spellcheck="false"></textarea>
+<div class="toolbar"><label>Output</label></div>
+<pre id="output" class="inset"></pre>
+<details><summary><b>Parse tree</b></summary><iframe id="astview" title="parse tree"></iframe></details>
+<p class="small">First load downloads about 12&nbsp;MB of WebAssembly. A program that loops forever will freeze this tab; reload to recover.</p>
+</div></div></div>
+<script src="pyodide/pyodide.js"></script>
+<script src="playground.js"></script>
+</body></html>
